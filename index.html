@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(AzkarApp());
+}
+
+class AzkarApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Azkar',
+      theme: ThemeData.dark(),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+
+  List<Map<String, dynamic>> morning = [
+    {"text": "أصبحنا وأصبح الملك لله وحده لا شريك له", "count": 1},
+    {"text": "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت", "count": 1},
+    {"text": "رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً", "count": 3},
+    {"text": "اللهم إني أسألك العفو والعافية", "count": 1},
+    {"text": "اللهم ما أصبح بي من نعمة فمنك وحدك", "count": 1},
+    {"text": "حسبي الله لا إله إلا هو عليه توكلت", "count": 7},
+    {"text": "بسم الله الذي لا يضر مع اسمه شيء", "count": 3},
+    {"text": "أعوذ بكلمات الله التامات من شر ما خلق", "count": 3},
+    {"text": "سبحان الله وبحمده", "count": 100},
+    {"text": "لا إله إلا الله وحده لا شريك له له الملك وله الحمد", "count": 10},
+  ];
+
+  List<Map<String, dynamic>> evening = [
+    {"text": "أمسينا وأمسى الملك لله وحده لا شريك له", "count": 1},
+    {"text": "اللهم بك أمسينا وبك أصبحنا", "count": 1},
+    {"text": "رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً", "count": 3},
+    {"text": "اللهم إني أمسيت أشهدك", "count": 4},
+    {"text": "اللهم ما أمسى بي من نعمة فمنك وحدك", "count": 1},
+    {"text": "حسبي الله لا إله إلا هو عليه توكلت", "count": 7},
+    {"text": "بسم الله الذي لا يضر مع اسمه شيء", "count": 3},
+    {"text": "أعوذ بكلمات الله التامات من شر ما خلق", "count": 3},
+    {"text": "سبحان الله وبحمده", "count": 100},
+    {"text": "اللهم صل وسلم على نبينا محمد", "count": 10},
+  ];
+
+  List<Map<String, dynamic>> currentList = [];
+  Map<String, int> counters = {};
+
+  void loadMorning() {
+    setState(() {
+      currentList = morning;
+      counters.clear();
+      for (var z in morning) {
+        counters[z["text"]] = z["count"];
+      }
+    });
+  }
+
+  void loadEvening() {
+    setState(() {
+      currentList = evening;
+      counters.clear();
+      for (var z in evening) {
+        counters[z["text"]] = z["count"];
+      }
+    });
+  }
+
+  void decrease(String text) {
+    setState(() {
+      if (counters[text]! > 0) {
+        counters[text] = counters[text]! - 1;
+      }
+    });
+  }
+
+  double get progress {
+    if (currentList.isEmpty) return 0;
+    int total = currentList.length;
+    int done = counters.values.where((v) => v == 0).length;
+    return done / total;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("📿 أذكار اليوم"),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+
+          SizedBox(height: 10),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ElevatedButton(onPressed: loadMorning, child: Text("🌅 الصباح")),
+              SizedBox(width: 10),
+              ElevatedButton(onPressed: loadEvening, child: Text("🌙 المساء")),
+            ],
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: LinearProgressIndicator(value: progress),
+          ),
+
+          Text("التقدم: ${(progress * 100).toInt()}%"),
+
+          Expanded(
+            child: ListView.builder(
+              itemCount: currentList.length,
+              itemBuilder: (context, i) {
+                var zekr = currentList[i];
+                String text = zekr["text"];
+                int count = counters[text] ?? 0;
+
+                return Card(
+                  margin: EdgeInsets.all(10),
+                  child: ListTile(
+                    title: Column(
+                      children: [
+                        Text(text, textAlign: TextAlign.center),
+                        SizedBox(height: 5),
+                        Text("المتبقي: $count"),
+                      ],
+                    ),
+                    trailing: ElevatedButton(
+                      onPressed: count > 0 ? () => decrease(text) : null,
+                      child: Text(count == 0 ? "✔️ تم" : "اذكر"),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
